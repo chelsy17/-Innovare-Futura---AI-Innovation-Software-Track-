@@ -1,0 +1,25 @@
+.list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: var(--border);
+  border-radius: var(--radius-2);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.tab:hover { color: var(--text); }
+.active { background: var(--accent); color: var(--on-accent); }
+.count { font-size: var(--text-2xs); opacity: 0.85; }

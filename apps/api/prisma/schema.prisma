@@ -1,0 +1,481 @@
+// Planet CUNY database schema (PostgreSQL, Prisma 6).
+// Profile fields live on User (no separate profiles table).
+// Pages, groups and forums share the Space table (type + forumMode).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum Visibility {
+  CUNY
+  CAMPUS
+  CONNECTIONS
+}
+
+enum WallPolicy {
+  OPEN
+  APPROVAL
+  OFF
+}
+
+enum CampusType {
+  SENIOR
+  COMMUNITY
+  GRADUATE
+  PROFESSIONAL
+  HONORS
+}
+
+enum Borough {
+  MANHATTAN
+  BROOKLYN
+  QUEENS
+  BRONX
+  STATEN_ISLAND
+}
+
+enum SpaceType {
+  PAGE
+  GROUP
+}
+
+enum SpaceVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum JoinPolicy {
+  OPEN
+  REQUEST
+  INVITE
+}
+
+enum MemberRole {
+  OWNER
+  ADMIN
+  EDITOR
+  MODERATOR
+  MEMBER
+  FOLLOWER
+}
+
+enum MemberStatus {
+  ACTIVE
+  PENDING
+}
+
+enum PostType {
+  POST
+  LOST_FOUND
+  SCHOLARSHIP
+  EVENT_SHARE
+}
+
+enum ReactionKind {
+  LIKE
+  UP
+  DOWN
+}
+
+enum NoteStatus {
+  VISIBLE
+  PENDING
+  HIDDEN
+}
+
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+}
+
+enum RsvpStatus {
+  GOING
+  INTERESTED
+}
+
+enum CheckinMethod {
+  QR
+  CODE
+  BUTTON
+}
+
+enum BadgeType {
+  EVENT
+  ACHIEVEMENT
+  ROLE
+}
+
+enum NotificationType {
+  CONNECTION_REQUEST
+  CONNECTION_ACCEPTED
+  WALL_NOTE
+  WALL_NOTE_PENDING
+  POST_COMMENT
+  COMMENT_REPLY
+  BADGE_EARNED
+  SPACE_JOIN_REQUEST
+  SPACE_JOIN_APPROVED
+  SPACE_ADDED
+  SPACE_ROLE_CHANGED
+}
+
+// ─── Core ───────────────────────────────────────────────────────────────
+
+model Campus {
+  id        String     @id @default(cuid())
+  code      String     @unique
+  name      String
+  shortName String
+  borough   Borough
+  type      CampusType
+
+  users  User[]
+  spaces Space[]
+  events Event[]
+
+  @@map("campuses")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String
+  emailVerified  Boolean   @default(false)
+  role           UserRole  @default(STUDENT)
+  birthYear      Int
+
+  // Email verification (code stored as sha256 hex)
+  verifyCodeHash    String?
+  verifyCodeExpires DateTime?
+  verifyAttempts    Int       @default(0)
+
+  // Profile
+  username    String     @unique
+  displayName String
+  pronouns    String?
+  bio         String?
+  avatarUrl   String?
+  bannerUrl   String?
+  campusId    String?
+  major       String?
+  classYear   Int?
+  interests   String[]   @default([])
+  theme       Json       @default("{\"preset\":\"subway\",\"accent\":\"#1C3FAA\",\"pattern\":\"none\"}")
+  visibility  Visibility @default(CUNY)
+  wallPolicy  WallPolicy @default(OPEN)
+  serial      String     @unique
+  onboarded   Boolean    @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  campus Campus? @relation(fields: [campusId], references: [id])
+
+  memberships        SpaceMember[]
+  spacesCreated      Space[]        @relation("SpaceCreator")
+  posts              Post[]
+  comments           Comment[]
+  reactions          Reaction[]
+  notesReceived      WallNote[]     @relation("NoteProfile")
+  notesWritten       WallNote[]     @relation("NoteAuthor")
+  connectionsSent    Connection[]   @relation("ConnRequester")
+  connectionsGot     Connection[]   @relation("ConnAddressee")
+  cardSaves          CardSave[]     @relation("CardSaver")
+  savedBy            CardSave[]     @relation("CardSaved")
+  eventsCreated      Event[]        @relation("EventCreator")
+  rsvps              EventRsvp[]
+  checkins           EventCheckin[]
+  badges             UserBadge[]
+  notifications      Notification[]
+
+  @@index([campusId])
+  @@map("users")
+}
+
+// ─── Spaces (pages, groups, forums) ─────────────────────────────────────
+
+model Space {
+  id             String          @id @default(cuid())
+  type           SpaceType
+  forumMode      Boolean         @default(false)
+  allowAnonymous Boolean         @default(false)
+  name           String
+  slug           String          @unique
+  description    String          @default("")
+  campusId       String?
+  category       String?
+  courseCode     String?
+  visibility     SpaceVisibility @default(PUBLIC)
+  joinPolicy     JoinPolicy      @default(OPEN)
+  verified       Boolean         @default(false)
+  accent         String          @default("#1C3FAA")
+  avatarUrl      String?
+  bannerUrl      String?
+  createdById    String
+  createdAt      DateTime        @default(now())
+
+  campus    Campus?       @relation(fields: [campusId], references: [id])
+  createdBy User          @relation("SpaceCreator", fields: [createdById], references: [id])
+  members   SpaceMember[]
+  posts     Post[]
+  events    Event[]
+
+  @@index([campusId])
+  @@map("spaces")
+}
+
+model SpaceMember {
+  id       String       @id @default(cuid())
+  spaceId  String
+  userId   String
+  role     MemberRole   @default(MEMBER)
+  status   MemberStatus @default(ACTIVE)
+  joinedAt DateTime     @default(now())
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, userId])
+  @@index([userId])
+  @@map("space_members")
+}
+
+// ─── Posts, comments, reactions ─────────────────────────────────────────
+
+model Post {
+  id          String    @id @default(cuid())
+  authorId    String
+  spaceId     String?   // null = profile post
+  eventId     String?   // EVENT_SHARE target
+  type        PostType  @default(POST)
+  body        String
+  media       Json      @default("[]")
+  meta        Json      @default("{}")
+  isAnonymous Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  editedAt    DateTime?
+  deletedAt   DateTime?
+
+  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  space     Space?     @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  event     Event?     @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  comments  Comment[]
+  reactions Reaction[]
+
+  @@index([spaceId, createdAt])
+  @@index([authorId, createdAt])
+  @@index([createdAt])
+  @@map("posts")
+}
+
+model Comment {
+  id          String    @id @default(cuid())
+  postId      String
+  authorId    String
+  parentId    String?
+  body        String
+  isAnonymous Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  deletedAt   DateTime?
+
+  post    Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author  User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("CommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentThread")
+
+  @@index([postId, createdAt])
+  @@map("comments")
+}
+
+model Reaction {
+  id        String       @id @default(cuid())
+  userId    String
+  postId    String
+  kind      ReactionKind
+  createdAt DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId, kind])
+  @@index([postId])
+  @@map("reactions")
+}
+
+// ─── Profile wall, connections, card deck ───────────────────────────────
+
+model WallNote {
+  id            String     @id @default(cuid())
+  profileUserId String
+  authorId      String
+  body          String
+  color         String?
+  status        NoteStatus @default(VISIBLE)
+  pinned        Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+
+  profileUser User @relation("NoteProfile", fields: [profileUserId], references: [id], onDelete: Cascade)
+  author      User @relation("NoteAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([profileUserId, createdAt])
+  @@map("wall_notes")
+}
+
+model Connection {
+  id          String           @id @default(cuid())
+  requesterId String
+  addresseeId String
+  status      ConnectionStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  respondedAt DateTime?
+
+  requester User @relation("ConnRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("ConnAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId])
+  @@map("connections")
+}
+
+model CardSave {
+  id            String   @id @default(cuid())
+  userId        String
+  savedUserId   String
+  metAtEventId  String?
+  savedAt       DateTime @default(now())
+
+  user      User   @relation("CardSaver", fields: [userId], references: [id], onDelete: Cascade)
+  savedUser User   @relation("CardSaved", fields: [savedUserId], references: [id], onDelete: Cascade)
+  metAt     Event? @relation(fields: [metAtEventId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, savedUserId])
+  @@map("card_saves")
+}
+
+// ─── Events, RSVPs, check-ins ───────────────────────────────────────────
+
+model Event {
+  id            String        @id @default(cuid())
+  spaceId       String
+  createdById   String
+  title         String
+  description   String        @default("")
+  startsAt      DateTime
+  endsAt        DateTime
+  campusId      String?
+  location      String?
+  onlineUrl     String?
+  capacity      Int?
+  tags          String[]      @default([])
+  checkinMethod CheckinMethod @default(QR)
+  checkinSecret String
+  checkinCode   String
+  badgeId       String        @unique
+  createdAt     DateTime      @default(now())
+  cancelledAt   DateTime?
+
+  space     Space          @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  createdBy User           @relation("EventCreator", fields: [createdById], references: [id])
+  campus    Campus?        @relation(fields: [campusId], references: [id])
+  badge     Badge          @relation(fields: [badgeId], references: [id])
+  rsvps     EventRsvp[]
+  checkins  EventCheckin[]
+  shares    Post[]
+  cardSaves CardSave[]
+  badgeAwards UserBadge[]
+
+  @@index([startsAt])
+  @@index([spaceId])
+  @@map("events")
+}
+
+model EventRsvp {
+  id        String     @id @default(cuid())
+  eventId   String
+  userId    String
+  status    RsvpStatus
+  createdAt DateTime   @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@map("event_rsvps")
+}
+
+model EventCheckin {
+  id          String        @id @default(cuid())
+  eventId     String
+  userId      String
+  method      CheckinMethod
+  checkedInAt DateTime      @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+  @@map("event_checkins")
+}
+
+// ─── Badges ─────────────────────────────────────────────────────────────
+
+model Badge {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String    @default("")
+  type        BadgeType
+  art         Json      // BadgeArt: { shape, color, glyph, label }
+  createdAt   DateTime  @default(now())
+
+  event  Event?
+  owners UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id            String    @id @default(cuid())
+  userId        String
+  badgeId       String
+  sourceEventId String?
+  earnedAt      DateTime  @default(now())
+  pinned        Boolean   @default(false)
+  pinOrder      Int?
+
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge       Badge  @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  sourceEvent Event? @relation(fields: [sourceEventId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}
+
+// ─── Notifications ──────────────────────────────────────────────────────
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  payload   Json             @default("{}")
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}

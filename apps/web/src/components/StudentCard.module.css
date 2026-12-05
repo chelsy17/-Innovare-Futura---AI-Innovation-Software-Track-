@@ -1,0 +1,61 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--card-width);
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  min-height: 14.5rem;
+  aspect-ratio: var(--card-ratio);
+  perspective: 1100px;
+  cursor: pointer;
+}
+
+.face, .card {
+  position: absolute;
+  inset: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-3);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 26%, #111522), #090c17 72%);
+  color: #f8fafc;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, rgba(255, 255, 255, 0.2));
+  box-shadow: var(--offset-accent);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transition: transform var(--dur-slow) var(--ease-in-out);
+}
+
+.restricted { position: relative; min-height: 13.5rem; aspect-ratio: var(--card-ratio); }
+.glow { position: absolute; top: -40px; right: -40px; width: 140px; height: 140px; border-radius: 999px; background: var(--accent); opacity: 0.22; filter: blur(36px); pointer-events: none; }
+.front { transform: rotateY(0deg); }
+.back { transform: rotateY(180deg); }
+.flipped .front { transform: rotateY(-180deg); }
+.flipped .back { transform: rotateY(0deg); }
+
+.topRow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.passBrand { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #e2e8f0; white-space: nowrap; }
+.idRow { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.name { font-size: 1.25rem; color: #ffffff; line-height: 1.15; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); font-size: 11px; color: #e2e8f0; }
+.muted { font-size: 12px; color: #94a3b8; }
+
+.backGrid { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; height: 100%; }
+.qrFrame { padding: 8px; border-radius: 12px; background: #ffffff; display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+.backInfo { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.miniBadges { display: flex; gap: 4px; flex-wrap: wrap; }
+.spaceChips { display: flex; flex-wrap: wrap; gap: 4px; }
+.spaceChip { padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); font-size: 11px; color: #f8fafc; }
+
+.actionRow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fullLink { font-size: 12px; font-weight: 600; color: var(--accent); }
+.fullLink:hover { text-decoration: underline; }

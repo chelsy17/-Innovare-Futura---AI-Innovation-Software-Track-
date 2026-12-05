@@ -1,0 +1,5 @@
+.wrap { display: flex; flex-direction: column; gap: var(--space-5); max-width: 56rem; margin: 0 auto; }
+.campusGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 8px; margin-top: 10px; }
+.campusBtn { padding: 8px 10px; border-radius: var(--radius-1); border: var(--border); background: var(--surface-2); text-align: left; }
+.campusActive { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-4); }

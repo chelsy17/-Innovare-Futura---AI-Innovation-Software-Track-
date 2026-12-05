@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <mask id="crescent-mask">
+      <circle cx="256" cy="256" r="130" fill="#fff"/>
+      <circle cx="303" cy="246" r="119" fill="#000"/>
+    </mask>
+    <clipPath id="back-clip">
+      <rect x="0" y="0" width="512" height="256"/>
+    </clipPath>
+    <clipPath id="front-clip">
+      <rect x="0" y="256" width="512" height="256"/>
+    </clipPath>
+  </defs>
+  <!-- Back ring arcs -->
+  <g stroke-width="11" stroke-linecap="round">
+    <g transform="rotate(-28 256 256)" clip-path="url(#back-clip)"><ellipse cx="256" cy="256" rx="244" ry="73" stroke="#3B6BFF"/></g>
+    <g transform="rotate(26 256 256)" clip-path="url(#back-clip)"><ellipse cx="256" cy="256" rx="240" ry="75" stroke="#FF4D4F"/></g>
+    <g transform="rotate(-52 256 256)" clip-path="url(#back-clip)"><ellipse cx="256" cy="256" rx="236" ry="70" stroke="#B855F7"/></g>
+    <g transform="rotate(50 256 256)" clip-path="url(#back-clip)"><ellipse cx="256" cy="256" rx="234" ry="70" stroke="#F5C518"/></g>
+    <g clip-path="url(#back-clip)"><ellipse cx="256" cy="256" rx="252" ry="60" stroke="#16A34A"/></g>
+  </g>
+  <!-- Planet orb + crescent -->
+  <circle cx="256" cy="256" r="130" fill="#0D111C" stroke="#2A324C" stroke-width="4"/>
+  <circle cx="256" cy="256" r="130" fill="#FFFFFF" mask="url(#crescent-mask)"/>
+  <!-- Front ring arcs -->
+  <g stroke-width="11" stroke-linecap="round">
+    <g transform="rotate(-28 256 256)" clip-path="url(#front-clip)"><ellipse cx="256" cy="256" rx="244" ry="73" stroke="#3B6BFF"/></g>
+    <g transform="rotate(26 256 256)" clip-path="url(#front-clip)"><ellipse cx="256" cy="256" rx="240" ry="75" stroke="#FF4D4F"/></g>
+    <g transform="rotate(-52 256 256)" clip-path="url(#front-clip)"><ellipse cx="256" cy="256" rx="236" ry="70" stroke="#B855F7"/></g>
+    <g transform="rotate(50 256 256)" clip-path="url(#front-clip)"><ellipse cx="256" cy="256" rx="234" ry="70" stroke="#F5C518"/></g>
+    <g clip-path="url(#front-clip)"><ellipse cx="256" cy="256" rx="252" ry="60" stroke="#16A34A"/></g>
+  </g>
+  <!-- Star station nodes -->
+  <g fill="#FFFFFF">
+    <path d="M98 192 L102 204 L114 208 L102 212 L98 224 L94 212 L82 208 L94 204 Z"/>
+    <path d="M412 288 L416 300 L428 304 L416 308 L412 320 L408 308 L396 304 L408 300 Z"/>
+    <path d="M168 386 L172 396 L182 400 L172 404 L168 414 L164 404 L154 400 L164 396 Z"/>
+    <path d="M352 104 L356 114 L366 118 L356 122 L352 132 L348 122 L338 118 L348 114 Z"/>
+  </g>
+</svg>
