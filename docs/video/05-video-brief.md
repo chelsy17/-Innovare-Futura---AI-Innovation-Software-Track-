@@ -18,7 +18,7 @@ Use this brief with NotebookLM, RepoClip, a video editor, or anyone writing the 
 1. **Problem (0–15 s):** A commuter student finds out about a great club event after it's over. Information is spread across many websites, social accounts and group chats, and first-year, transfer and commuter students miss the most.
 2. **Solution (15–25 s):** Planet CUNY: one place for all 25 CUNY campuses.
 3. **Show it working (25–70 s):** Departures with a live event, QR check-in with the count rising live, a badge earned, Stations and forums, the Orbital Pass flipping to its QR code, Meet Riders, the 25 campuses.
-4. **AI and how it's built (70–80 s):** a local campus assistant in progress, built with IBM Bob and MCP and running IBM Granite; privacy and safety by design.
+4. **AI and how it's built (70–80 s):** tap the Rover button and ask "Any free food today?"; Rover answers and shows matching event cards from the database, running on the team's own AI server. Next step: IBM Granite and MCP with IBM Bob. Privacy and safety by design.
 5. **Close (80–90 s):** logo, *Planet CUNY. Every campus, one map.*, disclaimer.
 
 ## Sample narration (about 75 seconds)
@@ -33,7 +33,7 @@ Use this brief with NotebookLM, RepoClip, a video editor, or anyone writing the 
 >
 > Your Orbital Pass shows your campus, major and interests. Scan someone's pass to connect, and save it to your Card Deck.
 >
-> We built Planet CUNY with AI tools, and we're adding a campus assistant that runs IBM Granite locally, connected to real Planet CUNY data through MCP, built with IBM Bob.
+> Need help? Ask Rover, our campus assistant. It explores Planet CUNY for you, finds events that fit your campus and interests, and links you to Brightspace, CUNYfirst and Handshake. It runs on our own AI server, not a paid cloud chatbot. Next, we're moving it to IBM Granite and connecting it through MCP with IBM Bob.
 >
 > Planet CUNY. Every campus, one map.
 
@@ -42,7 +42,7 @@ Use this brief with NotebookLM, RepoClip, a video editor, or anyone writing the 
 **Do**
 - Use the app's real names: Orbit Feed, Stations, Departures, Orbital Pass, Meet Riders, Launchpad.
 - Show real screens. The demo students (Maya, Dev, Amara, Leo) are fictional.
-- Say the AI assistant is **in progress**, not finished.
+- Say Rover works today on the team's own AI server; IBM Granite and MCP are the **next step**, not finished.
 
 **Don't**
 - Don't say Planet CUNY is official, run by or endorsed by CUNY.
@@ -52,7 +52,7 @@ Use this brief with NotebookLM, RepoClip, a video editor, or anyone writing the 
 
 ## NotebookLM steering prompt (copy and paste)
 
-> Create a professional 60–90 second explainer video for hackathon judges in the AI Innovation Software Track ("AI for Student Community & Digital Access"). Explain the problem: CUNY students, especially first-year, transfer and commuter students, miss events and clubs because information is spread across many websites and social platforms. Present Planet CUNY as one place for all 25 CUNY campuses: Departures (live events board), QR check-in with live counts and badges, Stations (clubs, groups and cross-CUNY forums), the Orbital Pass student card with QR connect, Meet Riders and campus hubs. Mention the in-progress local AI campus assistant built with IBM Bob, MCP and IBM Granite, and the privacy and safety features. Use a modern, respectful tone and a dark space visual style with subway-line colors. Only describe features marked "Working" as finished. Do not invent statistics. End with "Planet CUNY. Every campus, one map." and state that it is a student project not affiliated with CUNY.
+> Create a professional 60–90 second explainer video for hackathon judges in the AI Innovation Software Track ("AI for Student Community & Digital Access"). Explain the problem: CUNY students, especially first-year, transfer and commuter students, miss events and clubs because information is spread across many websites and social platforms. Present Planet CUNY as one place for all 25 CUNY campuses: Departures (live events board), QR check-in with live counts and badges, Stations (clubs, groups and cross-CUNY forums), the Orbital Pass student card with QR connect, Meet Riders and campus hubs. Show Rover, the built-in campus assistant: a student asks "Any free food today?" and Rover answers and shows matching event cards from the Planet CUNY database, running on the team's own AI server; say that moving it to IBM Granite with an MCP server and IBM Bob is the next step. Mention the privacy and safety features. Use a modern, respectful tone and a dark space visual style with subway-line colors. Only describe features marked "Working" as finished. Do not invent statistics. End with "Planet CUNY. Every campus, one map." and state that it is a student project not affiliated with CUNY.
 
 ## Screen recordings to capture
 

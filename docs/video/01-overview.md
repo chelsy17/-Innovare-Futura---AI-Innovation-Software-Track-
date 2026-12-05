@@ -55,4 +55,4 @@ Planet CUNY is a social networking and campus-life platform built for students a
 1. **All 25 campuses in one map**, not one college's portal.
 2. **Live:** event check-in counts, notifications and new posts update instantly.
 3. **Fun to use:** badges, themes, a collectible student card and a Card Deck of people you've met.
-4. **AI that runs locally** (in progress): a campus assistant using IBM Granite on the team's own machines, connected to Planet CUNY data through MCP and built with IBM Bob.
+4. **AI that runs on our own machines:** Rover, the built-in campus assistant, finds events that fit each student from the Planet CUNY database and answers questions using a model served by Ollama. Next: IBM Granite and an MCP server shared with IBM Bob.

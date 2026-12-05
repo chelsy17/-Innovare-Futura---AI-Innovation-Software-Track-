@@ -24,3 +24,13 @@ export const writeLimiter = rateLimit({
   keyGenerator: (req) => req.user?.id ?? req.ip ?? 'anon',
   handler,
 });
+
+/** Rover assistant: 12 messages per minute per user (local models are slow; this stops spam). */
+export const aiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 12,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? req.ip ?? 'anon',
+  handler,
+});

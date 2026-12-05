@@ -1,1 +1,6 @@
 node_modules/
+
+# Secrets for one computer only (Cloudflare keys and similar). Never commit these.
+.env.local
+*.env.local
+.DS_Store

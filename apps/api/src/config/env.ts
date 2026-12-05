@@ -6,6 +6,8 @@ import { z } from 'zod';
 /** Absolute path of apps/api, regardless of where the process was started. */
 export const API_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+// .env.local is for secrets on this machine only (git-ignored). It wins over .env, which is committed.
+loadDotenv({ path: resolve(API_ROOT, '.env.local') });
 loadDotenv({ path: resolve(API_ROOT, '.env') });
 
 const schema = z.object({
@@ -21,6 +23,19 @@ const schema = z.object({
   SMTP_USER: z.string().optional().transform((v) => (v ? v : undefined)),
   SMTP_PASS: z.string().optional().transform((v) => (v ? v : undefined)),
   SMTP_FROM: z.string().default('Planet CUNY <no-reply@planetcuny.local>'),
+
+  // Rover assistant (Ollama). Secrets (OLLAMA_CF_*) belong in .env.local.
+  OLLAMA_URL: z.string().url().default('https://ollama-pcuny.mipilar.com'),
+  OLLAMA_MODEL: z.string().min(1).default('phi3:mini'),
+  OLLAMA_FALLBACK_URL: z.string().default('http://localhost:11434').transform((v) => (v ? v : undefined)),
+  OLLAMA_FALLBACK_MODEL: z.string().optional().transform((v) => (v ? v : undefined)),
+  OLLAMA_CF_CLIENT_ID: z.string().optional().transform((v) => (v ? v : undefined)),
+  OLLAMA_CF_CLIENT_SECRET: z.string().optional().transform((v) => (v ? v : undefined)),
+  OLLAMA_TIMEOUT_MS: z.coerce.number().int().min(5000).default(90000),
+  AI_WEB_LOOKUP: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
 });
 
 const parsed = schema.safeParse(process.env);

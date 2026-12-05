@@ -538,6 +538,37 @@ export interface UploadedImage {
   height: number;
 }
 
+// ─── Rover assistant ─────────────────────────────────────────────────────
+
+export interface AssistantMessage { role: 'user' | 'assistant'; content: string; }
+/** A link under an answer: an https URL or an in-app path like "/spaces". */
+export interface AssistantSource { title: string; url: string; }
+/** An event Rover recommends, picked from the database for this question and student. */
+export interface AssistantEvent {
+  id: ID;
+  title: string;
+  startsAt: ISODate;
+  endsAt: ISODate;
+  isLive: boolean;
+  isPast: boolean;
+  /** Campus short name, or null for online / all-CUNY events. */
+  campus: string | null;
+  location: string | null;
+  spaceName: string;
+  freeFood: boolean;
+  /** Short reasons it was picked, e.g. "At your campus", "CSC 220", "Free food". */
+  reasons: string[];
+}
+export interface AssistantReply {
+  reply: string;
+  /** false when no AI model answered; events may still be filled from the database. */
+  available: boolean;
+  model: string | null;
+  sources: AssistantSource[];
+  events: AssistantEvent[];
+}
+export interface AssistantStatus { available: boolean; model: string | null; }
+
 export interface Health {
   ok: boolean;
   time: ISODate;

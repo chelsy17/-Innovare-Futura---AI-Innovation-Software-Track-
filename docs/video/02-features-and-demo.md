@@ -78,10 +78,17 @@ Only describe a feature as working if it's labeled Working here.
 ### Light and dark mode · Working
 - A toggle in the top bar switches the whole app between dark (default) and light.
 
+### Rover assistant · Working
+- A round **Rover** button (a little planet rover) sits in the bottom-right corner of every page, above the bottom bar on phones. It opens a chat panel.
+- **Finds events for you:** ask "what's happening today?", "free food this weekend", "any coding events at Hunter?" or "CSC 220 review session". Rover searches the Planet CUNY database by time (now, today, tomorrow, a weekday, this weekend, this week, next week, upcoming), campus and topic. It ranks results by the student's campus, major, interests, clubs and RSVPs, and shows them as tappable event cards with the reason each was picked. Past events only appear when you ask about the past.
+- Answers questions about the app, clubs and study groups, and links to Brightspace, CUNYfirst, Handshake and CUNY Login.
+- Knows BMCC program pages (computer science, business, nursing, psychology, liberal arts, engineering), carried over from the team's earlier MindMate prototype.
+- Runs `phi3:mini` through Ollama on the team's own server, with a local Ollama as backup. If no model answers, Rover still shows matching events from the database.
+- Safety: messages about self-harm or crisis get a fixed reply with the 988 Suicide & Crisis Lifeline, without going to the model. Limited to 12 messages a minute per student.
+
 ### Planned
-- **Campus assistant ("Ask Planet CUNY"):** a chat that answers questions like "what's happening at Hunter today?" from real Planet CUNY data. Built with IBM Bob; runs IBM Granite locally; connects to the data through an MCP server.
-- **AI helpers:** event description writer, safety check for posts and wall notes, forum thread summaries.
-- **CUNY quick links:** Brightspace, CUNYfirst and each campus's Handshake, in one panel.
+- **More AI helpers:** event description writer, safety check for posts and wall notes, forum thread summaries.
+- **IBM Granite and MCP:** switch Rover to IBM Granite and connect it to Planet CUNY data through an MCP server shared with IBM Bob.
 
 ---
 

@@ -6,6 +6,7 @@ import { prisma } from './lib/prisma.js';
 import { ah, ok } from './lib/http.js';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
+import { aiRouter } from './modules/ai/routes.js';
 import { authPublicRouter } from './modules/auth/routes.js';
 import { badgesRouter } from './modules/badges/routes.js';
 import { campusesPublicRouter, campusesRouter } from './modules/campuses/routes.js';
@@ -82,6 +83,7 @@ export function createApp() {
   api.use(notificationsRouter);
   api.use(searchRouter);
   api.use(uploadsRouter);
+  api.use(aiRouter);
 
   app.use('/api', api);
   app.use(notFoundHandler);

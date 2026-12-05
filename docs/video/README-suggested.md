@@ -23,7 +23,7 @@ Planet CUNY is a social networking and campus-life platform for students across 
 - **Launchpad:** Campus Passport, Study Matcher, Free Food Radar, plus Commute Crew and a first-semester checklist (prototypes).
 - **25 campus hubs**, live notifications, search, and light and dark mode.
 
-**In progress:** a local AI campus assistant built with **IBM Bob**, connected to Planet CUNY data through an **MCP** server, running **IBM Granite** locally.
+**Rover:** a built-in campus assistant that finds events for each student from the database (today, this weekend, by campus or topic) and answers with a model served by Ollama. **Next:** IBM Granite and an **MCP** server shared with **IBM Bob**.
 
 ## Safety by design
 

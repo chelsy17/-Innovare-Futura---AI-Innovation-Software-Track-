@@ -6,6 +6,7 @@ import { qk } from '../lib/api';
 import { connectSocket, disconnectSocket, onBadgeEarned, onNotification } from '../lib/socket';
 import { useToast } from './ToastContext';
 import { Avatar } from '../components/Avatar';
+import { Assistant } from '../components/Assistant';
 import {
   BrandLogo,
   IconAward,
@@ -222,6 +223,8 @@ export function AppShell() {
           );
         })}
       </nav>
+
+      {me && <Assistant me={me} />}
     </div>
   );
 }

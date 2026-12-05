@@ -33,6 +33,9 @@ import type {
   Health,
   Me,
   MemberRole,
+  AssistantMessage,
+  AssistantReply,
+  AssistantStatus,
   MemberStatus,
   NotificationList,
   Page,
@@ -278,6 +281,15 @@ export const api = {
   /** q needs 2+ characters. */
   search: (q: string, type: SearchType = 'all') => get<SearchResults>('/search', { q, type }),
 
+  /** Rover, the AI assistant (Ollama). Signed-in students only; 12 messages/minute. */
+  ai: {
+    /** Send the new message plus up to the last 10 messages of history. */
+    chat: (message: string, history: AssistantMessage[] = []) =>
+      post<AssistantReply>('/ai/chat', { message, history: history.slice(-10) }),
+    /** Whether a model is reachable right now. */
+    status: () => get<AssistantStatus>('/ai/status'),
+  },
+
   uploads: {
     /** JPEG/PNG/WebP/GIF/AVIF up to 6 MB. Returns a WebP URL to use in posts, avatars, banners. */
     image: (file: File | Blob) => {
@@ -323,4 +335,5 @@ export const qk = {
   campus: (code: string) => ['campus', code] as const,
   notifications: ['notifications'] as const,
   search: (q: string, type: SearchType) => ['search', type, q] as const,
+  aiStatus: ['ai', 'status'] as const,
 };

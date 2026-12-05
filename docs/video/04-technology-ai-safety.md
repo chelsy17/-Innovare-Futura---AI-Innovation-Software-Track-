@@ -26,27 +26,33 @@ The project was built by a student team working with several AI tools, each with
 
 The frontend and backend share one written contract (`apps/web/src/lib/types.ts` and `api.ts`), so the API is checked against it automatically and the two sides can't drift apart. An automated test script checks 131 behaviors end to end, including privacy rules, minors' protections, check-in, badges, live updates and uploads.
 
-## AI features (in progress)
+## AI features
 
-**Goal:** a campus assistant students can ask in plain English, running on AI models the team controls, not a paid cloud chatbot.
+### Rover (working)
+
+Rover is the built-in campus assistant. It grew out of MindMate, the team's earlier BMCC advisor chatbot (Python FastAPI + Ollama), and now runs inside the Planet CUNY API, so students must be signed in and there is no second server.
 
 ```
-Student → Planet CUNY chat → Planet CUNY API → IBM Granite (local model via Ollama)
-                                                    │ asks for real data
-                                                    ▼
-                                    Planet CUNY MCP server (read-only tools)
-                                    events · clubs · campuses · study groups · CUNY links
+Student → Rover button → Planet CUNY API (/api/ai/chat)
+             │ 1. event finder: reads time, campus and topic from the question,
+             │    queries the database, ranks by the student's profile
+             │ 2. adds profile, clubs and groups, CUNY links, BMCC program pages
+             ▼
+   Ollama (phi3:mini) on the team's server, behind Cloudflare Access
+             └ backup: Ollama on the laptop → else "offline", but event cards still shown
 ```
 
-- **IBM Granite 4** runs locally through Ollama. A home PC serves the larger model, and a laptop runs a smaller one as backup. If neither is available, the app keeps working and the assistant says it's unavailable.
-- **MCP (Model Context Protocol):** one Planet CUNY MCP server gives the model safe, read-only tools such as "list events at a campus" or "find study groups for a course". The same server is used by **IBM Bob**, so developers can query live app data while building.
-- **Privacy:** the MCP server reads data through the same API as the app, so the assistant follows the same rules. Private groups stay private and students under 18 are never shown.
+- **Event search from the database:** "today", "this weekend", "on Friday", "at City Tech", "free food", "CSC 220" and similar are understood. Results only include events in spaces the student is allowed to see, and only upcoming ones unless the student asks about the past.
+- **Grounded answers:** the model may only mention events and links it was given, and the event cards come straight from the database, not from the model.
+- **Secure model server:** Ollama runs on the team's own machine and is reachable only with a Cloudflare Access service token kept on each developer's computer (never in GitHub).
+- **Privacy:** Rover uses the same data and rules as the app. Chats are not saved.
+- **Safety:** crisis or self-harm messages get a fixed reply pointing to the 988 Suicide & Crisis Lifeline and campus counseling. Every answer carries "AI can make mistakes." 12 messages a minute per student.
 
-Planned AI features:
-1. **Ask Planet CUNY:** chat answers about events, clubs, study groups and campuses, with links to official CUNY systems (Brightspace, CUNYfirst, each campus's Handshake).
-2. **Safety check:** flags rude or unsafe posts and wall notes before they're published.
-3. **Event helper:** drafts an event description, tags and badge label from a title.
-4. **Thread summary:** a short summary of long forum threads.
+### Next steps
+
+- **IBM Granite 4** as the model, served through Ollama (a larger model on the home PC, a smaller one on the laptop).
+- **MCP (Model Context Protocol):** one Planet CUNY MCP server with read-only tools such as "list events at a campus" or "find study groups for a course", shared by Rover and **IBM Bob** so developers can query live app data while building.
+- **More helpers:** a safety check for posts and wall notes, an event description writer and forum thread summaries.
 
 ## Safety and privacy
 
