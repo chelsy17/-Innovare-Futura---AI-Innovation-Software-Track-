@@ -1,6 +1,0 @@
-.avatar { border-radius: var(--radius-pill); object-fit: cover; border: 2px solid var(--line-strong); flex-shrink: 0; }
-.fallback { display: inline-grid; place-items: center; }
-.sm { width: 32px; height: 32px; font-size: 12px; }
-.md { width: 42px; height: 42px; font-size: 14px; }
-.lg { width: 64px; height: 64px; font-size: 20px; }
-.xl { width: 92px; height: 92px; font-size: 28px; border-width: 3px; }
