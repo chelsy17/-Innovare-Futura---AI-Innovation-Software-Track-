@@ -395,12 +395,3 @@ IBM Bob is the team's AI coding agent (VS Code-based IDE + Bob Shell). It can co
 
 - The IBM Bob free trial is 30 days with limited Bobcoins; spend them on scaffolding, schema, and reviews.
 - The team must review and understand all generated code.
-
----
-
-## 16. Open questions
-
-1. Do instructors want us to **use** MCP servers while building, **build** a Planet CUNY MCP server, or both?
-2. Default check-in method for most events: QR (secure) or button (simple)?
-3. Should wall notes require owner approval by default?
-4. Hosting later? (Earlier plan if needed: Cloudflare for domain + React, DigitalOcean $6–12/month Droplet for API + Postgres.)
